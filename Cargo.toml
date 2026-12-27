@@ -1,0 +1,27 @@
+[package]
+name = "exif-data-remover"
+version = "1.0.0"
+edition = "2021"
+rust-version = "1.95"
+description = "Fast, local, offline metadata remover for images, videos and PDF files"
+license = "MIT"
+
+[lib]
+name = "exif_data_remover"
+path = "src/lib.rs"
+
+[[bin]]
+name = "exif-data-remover"
+path = "src/main.rs"
+
+[dependencies]
+eframe = { version = "0.38.1", default-features = false, features = ["glow", "default_fonts", "accesskit", "system_fonts"] }
+image = { version = "0.25.10", default-features = false, features = ["jpeg", "png", "webp", "gif"] }
+lopdf = "0.48.0"
+rfd = "0.18.0"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+strip = true
