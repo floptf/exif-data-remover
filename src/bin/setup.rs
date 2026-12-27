@@ -1,3 +1,5 @@
+#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+
 use eframe::egui::{
     self, pos2, vec2, Align2, Color32, ColorImage, CornerRadius, FontFamily, FontId, Frame, Margin,
     Painter, Rect, Response, RichText, Sense, Stroke, StrokeKind, TextureHandle, TextureOptions,
