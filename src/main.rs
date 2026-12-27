@@ -1,11 +1,10 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 use eframe::egui;
-pub use exif_data_remover::{preview, strip};
+pub use exif_data_remover::{preview, strip, theme};
 
 mod app;
 mod dust;
-mod theme;
 
 use app::ExifApp;
 

@@ -6,7 +6,7 @@
 
 A small, fast **Rust** desktop app for Windows that wipes hidden metadata from photos, videos and PDFs — 100% offline and without touching the pixels.
 
-[Download the latest release](https://github.com/floptf/exif-data-remover/releases/latest) — portable `.exe`, no installer or runtime needed.
+[Download the latest release](https://github.com/floptf/exif-data-remover/releases/latest) — grab the Windows installer (`EXIF-Data-Remover-Setup-*.exe`) or the standalone portable `.exe`. No runtime needed.
 
 ![EXIF Data Remover screenshot](docs/screenshot.png)
 
@@ -18,12 +18,18 @@ Every photo you take carries hidden data: camera and lens details, timestamps, G
 - Metadata is stripped at the container level. Image, audio and video payloads are copied byte-for-byte, so **there is no re-encoding** and no loss of quality.
 - Cleaned files are written to a new path of your choice. Batch mode never overwrites files in the output folder — it adds a `-cleaned` suffix instead.
 
+## Provenance and AI metadata
+
+AI image tools write provenance records directly into the file: C2PA Content Credentials stored as JUMBF (OpenAI / ChatGPT images carry them in a PNG `caBX` chunk or a JPEG APP11 segment), XMP history and generator tags, IPTC and proprietary vendor chunks. EXIF Data Remover removes every one of them — PNG `caBX`, JPEG APP11, WebP `C2PA` / `JUMB`, HEIC / AVIF C2PA items and MP4 `uuid` boxes — so AI provenance checkers and metadata scanners such as [SynthID image detection](https://synthid.com/image-detection) find no AI metadata left in the cleaned copy.
+
+This tool only removes metadata. It does not alter image pixels, so pixel-level watermarks embedded in the picture itself are outside its scope.
+
 ## Features
 
 - **Single mode** — preview a file, press **Delete metadata**, and choose where to save the cleaned copy in a native Save As dialog.
 - **Bulk mode** — drop in files or whole folders, pick one output folder, and clean everything in parallel. Each file shows its own status and result.
 - **Drag and drop** — drop a file anywhere, or drop several files / a folder to start a batch.
-- **Rust-native and portable** — a single self-contained `.exe`; no installer, runtime or background service.
+- **Rust-native** — a single self-contained `.exe`, plus an optional Windows installer that registers the app in Settings > Apps with a clean uninstaller.
 - A short **dust dissolve** plays over the preview once a file is cleaned.
 - Clear per-file report: what was removed, size before/after and where the copy was saved.
 - Resolution-aware UI scaling (including 1366×768 and other common laptop, desktop and HiDPI layouts).
@@ -54,12 +60,11 @@ Requirements:
 - Rust 1.95 or newer (stable toolchain)
 
 ```powershell
-cargo build --release
+cargo build --release --bins
+powershell -ExecutionPolicy Bypass -File scripts\pack-setup.ps1
 ```
 
-The executable is written to `target\release\exif-data-remover.exe`. It is a single self-contained binary; no installer or runtime is needed.
-
-For development:
+The standalone app is written to `target\release\exif-data-remover.exe`. The pack script embeds that payload into `target\release\setup.exe` and writes a single self-contained installer to `dist\EXIF-Data-Remover-Setup-<version>.exe`. The installer copies the app into `%LOCALAPPDATA%\Programs\EXIF Data Remover`, creates Start menu and desktop shortcuts, and registers an uninstaller in Settings > Apps; no administrator rights are needed. For development:
 
 ```powershell
 cargo run
@@ -80,12 +85,15 @@ The PowerShell-style UI font is loaded from Windows Fonts at runtime (`Cascadia 
 ## Project layout
 
 ```text
+build.rs             embeds the Windows icon into the executables
 src/
   main.rs            native window bootstrap
   app.rs             UI, single and bulk workflows, drag and drop
   theme.rs           colors, fonts, DPI scaling
   preview.rs         on-screen thumbnail and preview decoding
   dust.rs            dissolve effect particles
+  bin/
+    setup.rs         installer / uninstaller UI
   strip/
     mod.rs           format detection and dispatch
     jpeg.rs          JPEG segment rewriter
@@ -95,8 +103,9 @@ src/
     heif.rs          HEIF / AVIF meta box rewriter
     video.rs         MP4 / MOV box rewriter
     pdf.rs           PDF metadata cleaner
-assets/              brand mark, logo and window icon
+assets/              brand mark, logo, window icon and .ico
 docs/                screenshot
+scripts/             installer packaging script
 ```
 
 ## Privacy

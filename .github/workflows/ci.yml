@@ -31,11 +31,17 @@ jobs:
         run: cargo test --lib
 
       - name: Build release
-        run: cargo build --release --locked
+        run: cargo build --release --locked --bins
 
-      - name: Upload executable
+      - name: Pack installer
+        shell: pwsh
+        run: ./scripts/pack-setup.ps1
+
+      - name: Upload executables
         uses: actions/upload-artifact@v4
         with:
           name: exif-data-remover-windows-x64
-          path: target/release/exif-data-remover.exe
+          path: |
+            target/release/exif-data-remover.exe
+            dist/EXIF-Data-Remover-Setup-*.exe
           if-no-files-found: error
